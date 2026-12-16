@@ -20,6 +20,8 @@ import '../../services/news_service.dart';
 import '../../services/schedule_api.dart';
 import '../../services/weather_service.dart';
 import '../../theme/app_glass.dart';
+import '../../theme/winter_palette.dart';
+import '../../widgets/winter_decorations.dart';
 import '../../theme/app_metrics.dart';
 import '../../widgets/animated_mesh_background.dart';
 import '../../widgets/glass_surface.dart';
@@ -75,7 +77,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     // Новый формат: отдельное поле имени.
     final firstName = await prefs.getString('user_first_name') ?? '';
     if (firstName.isNotEmpty) {
-      if (mounted) setState(() { _firstName = firstName; });
+      if (mounted) {
+        setState(() {
+          _firstName = firstName;
+        });
+      }
       return;
     }
     // Легаси: user_name.
@@ -84,13 +90,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final saved = await prefs.getString('user_name') ?? '';
     if (saved.isNotEmpty) {
       final parts = saved.trim().split(' ');
-      final name = parts.length >= 2 ? parts[1] : (parts.isNotEmpty ? parts[0] : '');
+      final name = parts.length >= 2
+          ? parts[1]
+          : (parts.isNotEmpty ? parts[0] : '');
       // Авто-мигрируем: сохраняем имя в новый ключ чтобы следующий запуск был быстрее.
       if (name.isNotEmpty) {
         await prefs.setString('user_first_name', name);
       }
       if (!mounted) return;
-      setState(() { _firstName = name; });
+      setState(() {
+        _firstName = name;
+      });
       return;
     }
     // Нет сохранённого — пробуем из ЛК.
@@ -103,7 +113,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final name = parts.length >= 2 ? parts[1] : parts.first;
       await prefs.setString('user_first_name', name);
       if (!mounted) return;
-      setState(() { _firstName = name; });
+      setState(() {
+        _firstName = name;
+      });
     }
   }
 
@@ -166,8 +178,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       if (!mounted || groupId != _loadedGroupId) return;
       if (!_hasUpcoming(_thisWeek)) {
-        await _consumeWeek(groupId, monday.add(const Duration(days: 7)),
-            (events) => _nextWeek = events);
+        await _consumeWeek(
+          groupId,
+          monday.add(const Duration(days: 7)),
+          (events) => _nextWeek = events,
+        );
       }
     } finally {
       // Снимаем шиммер в finally: любой ранний выход (устаревший groupId,
@@ -202,8 +217,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _hasUpcoming(List<ScheduleEvent> events) {
     final now = DateTime.now();
     final subgroup = context.read<GroupController>().subgroup;
-    return events.any((e) =>
-        e.visibleTo(subgroup) && _parseTime(e.date, e.endLesson).isAfter(now));
+    return events.any(
+      (e) =>
+          e.visibleTo(subgroup) && _parseTime(e.date, e.endLesson).isAfter(now),
+    );
   }
 
   /// Имя из ЛК, пока его нет — нейтральное «Студент» на языке интерфейса.
@@ -226,35 +243,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     return _visibleEvents
-        .where((e) =>
-            e.date.year == today.year &&
-            e.date.month == today.month &&
-            e.date.day == today.day)
+        .where(
+          (e) =>
+              e.date.year == today.year &&
+              e.date.month == today.month &&
+              e.date.day == today.day,
+        )
         .length;
   }
 
   void _openSearch() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SearchScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SearchScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final winter = context.glass.isWinter;
     return Scaffold(
+      backgroundColor: winter ? Colors.transparent : null,
       body: AnimatedMeshBackground(
         child: SafeArea(
           // Низ не отрезаем: список уходит под плавающую панель.
           bottom: false,
           child: ListView(
-            padding: EdgeInsets.only(top: 8, bottom: navBottomPadding(context)),
+            padding: EdgeInsets.only(
+              top: winter ? 20 : 8,
+              bottom: navBottomPadding(context),
+            ),
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _header(context, l)
-                    .animate()
-                    .fadeIn(duration: 300.ms),
+                child: _header(context, l).animate().fadeIn(duration: 300.ms),
               ),
               const SizedBox(height: 12),
               Padding(
@@ -275,9 +297,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: _tiles(context, l)
-                    .animate(delay: 140.ms)
-                    .fadeIn(duration: 300.ms),
+                child: _tiles(
+                  context,
+                  l,
+                ).animate(delay: 140.ms).fadeIn(duration: 300.ms),
               ),
               const SizedBox(height: 20),
               Padding(
@@ -289,9 +312,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ).animate(delay: 180.ms).fadeIn(duration: 300.ms),
               ),
               const SizedBox(height: 8),
-              _newsPreview(context)
-                  .animate(delay: 220.ms)
-                  .fadeIn(duration: 300.ms),
+              _newsPreview(
+                context,
+              ).animate(delay: 220.ms).fadeIn(duration: 300.ms),
               const SizedBox(height: 8),
             ],
           ),
@@ -314,21 +337,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
             valueListenable: AvatarStore.path,
             builder: (context, path, _) {
               final file = path != null ? File(path) : null;
-              if (file != null && file.existsSync()) {
-                return CircleAvatar(
-                  radius: 19,
-                  backgroundImage: FileImage(file),
-                );
-              }
-              return CircleAvatar(
+              final hasAvatar = file != null && file.existsSync();
+              final avatar = CircleAvatar(
                 radius: 19,
                 backgroundColor: glass.tint(theme.colorScheme.primary),
-                child: Text(
-                  initial,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(color: theme.colorScheme.primary),
-                ),
+                backgroundImage: hasAvatar ? FileImage(file) : null,
+                child: hasAvatar
+                    ? null
+                    : Text(
+                        initial,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
               );
+              return glass.isWinter ? WinterAvatarRing(child: avatar) : avatar;
             },
           ),
         ),
@@ -340,8 +363,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(l.appTitle, style: theme.textTheme.titleMedium),
               Text(
                 l.dashboardSubtitle,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: glass.textMuted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: glass.textMuted,
+                ),
               ),
             ],
           ),
@@ -363,76 +387,107 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final glass = context.glass;
     final group = context.watch<GroupController>().group;
     final locale = Localizations.localeOf(context).languageCode;
-    final dateStr =
-        _capitalize(DateFormat('EEEE, d MMMM', locale).format(DateTime.now()));
+    final dateStr = _capitalize(
+      DateFormat('EEEE, d MMMM', locale).format(DateTime.now()),
+    );
     final week = academicWeekOf(DateTime.now());
     final weekLabel = week.isOdd ? l.dashboardWeekOdd : l.dashboardWeekEven;
     final lessonsToday = _lessonsToday;
 
+    final winter = glass.isWinter;
+    final meta = winter
+        ? Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _chip(dateStr, winter: true, icon: Icons.ac_unit),
+              _chip('$weekLabel (${week.number})', winter: true, gold: true),
+            ],
+          )
+        : Row(
+            children: [
+              _chip(dateStr),
+              const SizedBox(width: 8),
+              _chip('$weekLabel (${week.number})'),
+            ],
+          );
     return GestureDetector(
       onTap: () => widget.onOpenTab(4),
       child: GlassSurface(
         radius: 24,
-        blur: 18,
-        border: false,
+        blur: winter ? 0 : 18,
+        border: winter,
         gradient: glass.accentGradient,
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            Row(
-              children: [
-                _chip(dateStr),
-                const SizedBox(width: 8),
-                _chip('$weekLabel (${week.number})'),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l.dashboardHello(_greetingName(l)),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              group != null ? 'Группа ${group.label}' : l.dashboardNoGroup,
-              style: const TextStyle(color: Colors.white70, fontSize: 14),
-            ),
-            if (group == null) ...[
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: () => widget.onOpenTab(1),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    l.dashboardSelectGroup,
-                    style: const TextStyle(
-                      color: Color(0xFF6C5CE7),
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+            if (winter) const Positioned.fill(child: WinterHeroDecoration()),
+            if (winter) const Positioned.fill(child: WinterCardSnow()),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  meta,
+                  const SizedBox(height: 12),
+                  Text(
+                    l.dashboardHello(_greetingName(l)),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: winter ? WinterPalette.snow : Colors.white,
+                      fontSize: winter ? 27 : null,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  Text(
+                    group != null
+                        ? 'Группа ${group.label}'
+                        : l.dashboardNoGroup,
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                  ),
+                  if (group == null) ...[
+                    const SizedBox(height: 12),
+                    GestureDetector(
+                      onTap: () => widget.onOpenTab(1),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          l.dashboardSelectGroup,
+                          style: TextStyle(
+                            color: winter
+                                ? WinterPalette.deepNight
+                                : const Color(0xFF6C5CE7),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const Divider(color: Colors.white24, height: 24),
+                  Row(
+                    children: [
+                      Expanded(child: _weatherLine(context)),
+                      Flexible(
+                        child: Text(
+                          lessonsToday > 0
+                              ? l.dashboardLessonsToday(lessonsToday)
+                              : l.dashboardNoLessonsToday,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.white70,
+                          ),
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-            const Divider(color: Colors.white24, height: 24),
-            Row(
-              children: [
-                Expanded(child: _weatherLine(context)),
-                Text(
-                  lessonsToday > 0
-                      ? l.dashboardLessonsToday(lessonsToday)
-                      : l.dashboardNoLessonsToday,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: Colors.white70),
-                ),
-              ],
             ),
           ],
         ),
@@ -440,20 +495,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _chip(String text) {
+  Widget _chip(
+    String text, {
+    bool winter = false,
+    bool gold = false,
+    IconData? icon,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
+        color: winter
+            ? WinterPalette.deepNight.withValues(alpha: 0.5)
+            : Colors.white.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(20),
+        border: winter
+            ? Border.all(color: WinterPalette.snow.withValues(alpha: 0.20))
+            : null,
       ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, color: WinterPalette.frost, size: 13),
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: gold ? WinterPalette.gold : Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -547,6 +623,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: TiltCard(
                   child: _Tile(
                     icon: Icons.grade_outlined,
+                    winterTone: WinterPalette.blue,
+                    winterAccent: WinterPalette.gold,
                     label: l.dashboardGrades,
                     caption: _gpa == null
                         ? null
@@ -569,6 +647,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: TiltCard(
                   child: _Tile(
                     icon: Icons.assignment_outlined,
+                    winterTone: WinterPalette.pineDeep,
+                    winterAccent: WinterPalette.frost,
                     label: l.dashboardTasks,
                     gradient: const LinearGradient(
                       colors: [Color(0xFF26C6DA), Color(0xFF00ACC1)],
@@ -576,9 +656,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       end: Alignment.bottomRight,
                     ),
                     neonColor: const Color(0xFF26C6DA),
-                    onTap: () => context
-                        .read<AppNavController>()
-                        .openTab(3, workSection: 0),
+                    onTap: () => context.read<AppNavController>().openTab(
+                      3,
+                      workSection: 0,
+                    ),
                   ),
                 ),
               ),
@@ -588,6 +669,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: TiltCard(
                   child: _Tile(
                     icon: Icons.assignment_turned_in_outlined,
+                    winterTone: WinterPalette.berryDeep,
+                    winterAccent: WinterPalette.gold,
                     label: l.dashboardReportWorks,
                     gradient: const LinearGradient(
                       colors: [Color(0xFFE08F4F), Color(0xFFE05A6B)],
@@ -595,9 +678,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       end: Alignment.bottomRight,
                     ),
                     neonColor: const Color(0xFFE08F4F),
-                    onTap: () => context
-                        .read<AppNavController>()
-                        .openTab(3, workSection: 1),
+                    onTap: () => context.read<AppNavController>().openTab(
+                      3,
+                      workSection: 1,
+                    ),
                   ),
                 ),
               ),
@@ -634,7 +718,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: theme.colorScheme.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.15)),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.15),
+        ),
       ),
       child: Row(
         children: [
@@ -643,7 +729,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.7)),
+              style: TextStyle(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
             ),
           ),
         ],
@@ -661,6 +749,8 @@ class _Tile extends StatelessWidget {
   final String? caption;
   final LinearGradient gradient;
   final Color neonColor;
+  final Color winterTone;
+  final Color winterAccent;
   final VoidCallback onTap;
 
   const _Tile({
@@ -669,18 +759,31 @@ class _Tile extends StatelessWidget {
     this.caption,
     required this.gradient,
     required this.neonColor,
+    required this.winterTone,
+    required this.winterAccent,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final winter = context.glass.isWinter;
+    final iconWidget = Icon(
+      icon,
+      size: 24,
+      color: winter ? winterAccent : Colors.white,
+    );
     return Container(
       decoration: BoxDecoration(
-        gradient: gradient,
+        gradient: winter ? WinterPalette.tile(winterTone) : gradient,
+        border: winter
+            ? Border.all(color: winterAccent.withValues(alpha: 0.30))
+            : null,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: neonColor.withValues(alpha: 0.45),
+            color: (winter ? winterTone : neonColor).withValues(
+              alpha: winter ? 0.24 : 0.45,
+            ),
             blurRadius: 20,
             spreadRadius: 1,
             offset: const Offset(0, 5),
@@ -699,13 +802,16 @@ class _Tile extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 24, color: Colors.white)
-                    .animate(onPlay: (c) => c.repeat())
-                    .shimmer(
-                      duration: 2200.ms,
-                      color: Colors.white.withValues(alpha: 0.4),
-                      delay: 800.ms,
-                    ),
+                if (winter)
+                  iconWidget
+                else
+                  iconWidget
+                      .animate(onPlay: (c) => c.repeat())
+                      .shimmer(
+                        duration: 2200.ms,
+                        color: Colors.white.withValues(alpha: 0.4),
+                        delay: 800.ms,
+                      ),
                 const SizedBox(height: 7),
                 Text(
                   label,

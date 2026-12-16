@@ -12,6 +12,7 @@ import '../../models/schedule_event.dart';
 import '../../services/academic_week.dart';
 import '../../services/schedule_api.dart';
 import '../../theme/app_glass.dart';
+import '../../theme/winter_palette.dart';
 import '../../theme/app_metrics.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/lesson_card.dart';
@@ -105,10 +106,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _ScheduleMode.auditorium => (EntityType.auditorium, _auditorium?.id),
     };
     if (id == null) return;
-    setState(() { _stream = _watch(type, id); });
+    setState(() {
+      _stream = _watch(type, id);
+    });
   }
 
-  Stream<ScheduleSnapshot> _watch(EntityType type, int id) => _api.watchSchedule(
+  Stream<ScheduleSnapshot> _watch(EntityType type, int id) =>
+      _api.watchSchedule(
         type: type,
         id: id,
         start: _weekStart,
@@ -158,11 +162,13 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (entity == null || !mounted) return;
     switch (type) {
       case EntityType.group:
-        await context.read<GroupController>().select(Group(
-              id: entity.id,
-              label: entity.label,
-              description: entity.description,
-            ));
+        await context.read<GroupController>().select(
+          Group(
+            id: entity.id,
+            label: entity.label,
+            description: entity.description,
+          ),
+        );
       case EntityType.teacher:
         _setEntityAndReload(teacher: entity);
       case EntityType.auditorium:
@@ -170,7 +176,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     }
   }
 
-  void _setEntityAndReload({ScheduleEntity? teacher, ScheduleEntity? auditorium}) {
+  void _setEntityAndReload({
+    ScheduleEntity? teacher,
+    ScheduleEntity? auditorium,
+  }) {
     if (teacher != null) {
       setState(() {
         _teacher = teacher;
@@ -188,9 +197,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   /// для группы и через `ScheduleNavController` для препода/аудитории
   /// (см. `_applyPendingEntity`, вызывается из `didChangeDependencies`).
   Future<void> _openUniversalSearch() {
-    return Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SearchScreen()),
-    );
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SearchScreen()));
   }
 
   void _applyPendingEntity(ScheduleEntity entity) {
@@ -237,7 +246,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     };
   }
 
-
   List<ScheduleEvent> _applyFilters(List<ScheduleEvent> events) {
     var filtered = events;
     if (!_weekView && _dateFilter != null) {
@@ -260,7 +268,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     if (_hideRetake) {
       filtered = filtered.where((e) {
         final k = e.kindOfWork.toLowerCase();
-        return !k.contains('пересдач') && !k.contains('допуск') && !k.contains('консультац');
+        return !k.contains('пересдач') &&
+            !k.contains('допуск') &&
+            !k.contains('консультац');
       }).toList();
     }
     return filtered;
@@ -277,8 +287,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       _ScheduleMode.auditorium => _auditorium?.label,
     };
 
+    final winter = context.glass.isWinter;
     return Scaffold(
+      backgroundColor: winter ? Colors.transparent : null,
       appBar: AppBar(
+        backgroundColor: winter ? Colors.transparent : null,
         title: Text(l.scheduleTitle),
         actions: [
           Flexible(
@@ -318,10 +331,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   ? const SizedBox(width: double.infinity)
                   : Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _subgroupFilterRow(l),
-                        _retakeFilterRow(l),
-                      ],
+                      children: [_subgroupFilterRow(l), _retakeFilterRow(l)],
                     ),
             ),
           ],
@@ -446,9 +456,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: SlidingToggle(
         items: [
-          SlidingToggleItem(icon: Icons.groups_outlined, label: l.scheduleModeGroup),
-          SlidingToggleItem(icon: Icons.person_outline, label: l.scheduleModeTeacher),
-          SlidingToggleItem(icon: Icons.place_outlined, label: l.scheduleModeAuditorium),
+          SlidingToggleItem(
+            icon: Icons.groups_outlined,
+            label: l.scheduleModeGroup,
+          ),
+          SlidingToggleItem(
+            icon: Icons.person_outline,
+            label: l.scheduleModeTeacher,
+          ),
+          SlidingToggleItem(
+            icon: Icons.place_outlined,
+            label: l.scheduleModeAuditorium,
+          ),
         ],
         selected: _mode.index,
         onSelected: (i) => _switchMode(_ScheduleMode.values[i]),
@@ -502,7 +521,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   /// 7 кнопок дней — все видимые в одну строку.
   Widget _dayRow(AppLocalizations l) {
     final locale = Localizations.localeOf(context).languageCode;
-    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+    final today = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+    );
     final dayNames = locale == 'ru'
         ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
         : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -518,6 +541,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           final theme = Theme.of(context);
           final glass = context.glass;
           final primary = theme.colorScheme.primary;
+          final selectedFill = glass.isWinter
+              ? theme.colorScheme.primaryContainer
+              : primary;
+          final todayColor = glass.isWinter ? WinterPalette.gold : primary;
 
           return Expanded(
             child: GestureDetector(
@@ -537,13 +564,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? primary
+                      ? selectedFill
                       : isToday
-                          ? glass.tint(primary)
-                          : glass.elevatedFill,
+                      ? glass.tint(todayColor)
+                      : glass.elevatedFill,
                   borderRadius: BorderRadius.circular(AppRadius.tile),
                   border: Border.all(
-                    color: isSelected ? primary : glass.hairline,
+                    color: isSelected
+                        ? (glass.isWinter
+                              ? WinterPalette.gold.withValues(alpha: 0.70)
+                              : primary)
+                        : glass.hairline,
                   ),
                 ),
                 child: Column(
@@ -557,8 +588,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         color: isSelected
                             ? Colors.white
                             : isToday
-                                ? primary
-                                : glass.textMuted,
+                            ? todayColor
+                            : glass.textMuted,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -570,10 +601,23 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                         color: isSelected
                             ? Colors.white
                             : isToday
-                                ? primary
-                                : theme.colorScheme.onSurface,
+                            ? todayColor
+                            : theme.colorScheme.onSurface,
                       ),
                     ),
+                    if (glass.isWinter) ...[
+                      const SizedBox(height: 4),
+                      Container(
+                        width: 4,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: isSelected || isToday
+                              ? WinterPalette.gold
+                              : Colors.transparent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -613,11 +657,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               borderRadius: shape,
               onTap: () => setState(() => _filtersExpanded = !_filtersExpanded),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.tune, size: 15, color: active ? primary : glass.textMuted),
+                    Icon(
+                      Icons.tune,
+                      size: 15,
+                      color: active ? primary : glass.textMuted,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       l.scheduleFilters,
@@ -632,7 +683,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       Container(
                         width: 6,
                         height: 6,
-                        decoration: BoxDecoration(color: primary, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: primary,
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ],
                     const SizedBox(width: 4),
@@ -766,20 +820,26 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         }
         final filtered = _applyFilters(events);
         if (filtered.isEmpty) {
-          final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+          final today = DateTime(
+            DateTime.now().year,
+            DateTime.now().month,
+            DateTime.now().day,
+          );
           final isToday = _dateFilter == today;
           final isSunday = _dateFilter?.weekday == DateTime.sunday;
           return EmptyState(
-            icon: (isToday || isSunday) ? Icons.nature_people_outlined : Icons.filter_list_off,
+            icon: (isToday || isSunday)
+                ? Icons.nature_people_outlined
+                : Icons.filter_list_off,
             title: isSunday && !isToday
                 ? l.scheduleSunday
                 : isToday
-                    ? l.scheduleNoLessonsToday.split('\n').first
-                    : l.scheduleNoLessonsDay,
+                ? l.scheduleNoLessonsToday.split('\n').first
+                : l.scheduleNoLessonsDay,
             message: (isToday || isSunday)
                 ? (isSunday && !isToday
-                    ? l.scheduleSundayMsg
-                    : l.scheduleNoLessonsTodayMsg)
+                      ? l.scheduleSundayMsg
+                      : l.scheduleNoLessonsTodayMsg)
                 : l.scheduleNoLessonsDayMsg,
             actionLabel: l.scheduleShowWeek,
             onAction: () => setState(() {
@@ -855,7 +915,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
                 child: Text(
                   _capitalize(dayFmt.format(day)),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ).animate(delay: headerDelay).fadeIn(duration: 250.ms),
               ),
             for (var j = 0; j < lessons.length; j++)
@@ -869,14 +931,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 // Задержку считаем от позиции внутри дня: общий счётчик рос
                 // на каждый вызов itemBuilder, и при скролле карточки
                 // появлялись со всё большим опозданием.
-                child: LessonCard(
-                  event: lessons[j],
-                  ownGroup: ownGroup,
-                  onTap: () => LessonDetailSheet.show(context, lessons[j]),
-                )
-                    .animate(delay: (j * 55).ms)
-                    .fadeIn(duration: 280.ms)
-                    .slideY(begin: 0.05, curve: Curves.easeOut),
+                child:
+                    LessonCard(
+                          event: lessons[j],
+                          ownGroup: ownGroup,
+                          onTap: () =>
+                              LessonDetailSheet.show(context, lessons[j]),
+                        )
+                        .animate(delay: (j * 55).ms)
+                        .fadeIn(duration: 280.ms)
+                        .slideY(begin: 0.05, curve: Curves.easeOut),
               ),
           ],
         );
@@ -885,10 +949,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   }
 
   static IconData _modeIcon(_ScheduleMode m) => switch (m) {
-        _ScheduleMode.group => Icons.groups_outlined,
-        _ScheduleMode.teacher => Icons.person_outline,
-        _ScheduleMode.auditorium => Icons.place_outlined,
-      };
+    _ScheduleMode.group => Icons.groups_outlined,
+    _ScheduleMode.teacher => Icons.person_outline,
+    _ScheduleMode.auditorium => Icons.place_outlined,
+  };
 
   static String _modePlaceholder(AppLocalizations l, _ScheduleMode m) =>
       switch (m) {

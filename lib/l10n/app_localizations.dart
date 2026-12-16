@@ -1118,6 +1118,24 @@ abstract class AppLocalizations {
   /// **'Как в системе'**
   String get settingsThemeSystem;
 
+  /// No description provided for @settingsWinterTheme.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новогоднее оформление'**
+  String get settingsWinterTheme;
+
+  /// No description provided for @settingsWinterThemeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Снег, гирлянда и зимняя палитра'**
+  String get settingsWinterThemeHint;
+
+  /// No description provided for @settingsClassicThemeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Классическое оформление'**
+  String get settingsClassicThemeHint;
+
   /// No description provided for @settingsAbout.
   ///
   /// In ru, this message translates to:

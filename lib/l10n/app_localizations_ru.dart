@@ -562,6 +562,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsThemeSystem => 'Как в системе';
 
   @override
+  String get settingsWinterTheme => 'Новогоднее оформление';
+
+  @override
+  String get settingsWinterThemeHint => 'Снег, гирлянда и зимняя палитра';
+
+  @override
+  String get settingsClassicThemeHint => 'Классическое оформление';
+
+  @override
   String get settingsAbout => 'О приложении';
 
   @override

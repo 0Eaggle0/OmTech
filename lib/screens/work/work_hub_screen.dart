@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../controllers/app_nav_controller.dart';
 import '../../controllers/lk_controller.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_glass.dart';
+import '../../theme/winter_palette.dart';
 import '../../widgets/lk_required_state.dart';
 import '../../widgets/sliding_toggle.dart';
 import '../reports/report_work_list_view.dart';
@@ -63,9 +65,24 @@ class _WorkHubScreenState extends State<WorkHubScreen> {
     final l = AppLocalizations.of(context)!;
     final lk = context.watch<LkController>();
 
+    final winter = context.glass.isWinter;
     return Scaffold(
+      backgroundColor: winter ? Colors.transparent : null,
       appBar: AppBar(
+        backgroundColor: winter ? Colors.transparent : null,
         title: Text(l.workHubTitle),
+        actions: winter
+            ? const [
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Icon(
+                    Icons.ac_unit,
+                    color: WinterPalette.gold,
+                    size: 21,
+                  ),
+                ),
+              ]
+            : null,
       ),
       body: !lk.isConnected
           ? const LkRequiredState()

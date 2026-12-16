@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_glass.dart';
 import '../theme/app_metrics.dart';
+import '../theme/winter_palette.dart';
 
 class NavItemData {
   final IconData icon;
@@ -100,8 +101,7 @@ class _FloatingNavBarState extends State<FloatingNavBar> {
           final base = _dragBase;
           final position = base == null
               ? widget.index.toDouble()
-              : (base + _dragDx / slot)
-                  .clamp(0.0, widget.items.length - 1.0);
+              : (base + _dragDx / slot).clamp(0.0, widget.items.length - 1.0);
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -126,7 +126,11 @@ class _FloatingNavBarState extends State<FloatingNavBar> {
                       color: glass.navIndicator,
                       borderRadius: BorderRadius.circular(AppRadius.tile),
                       border: Border.all(
-                        color: glass.accent.withValues(alpha: 0.22),
+                        color:
+                            (glass.isWinter ? WinterPalette.gold : glass.accent)
+                                .withValues(
+                                  alpha: glass.isWinter ? 0.42 : 0.22,
+                                ),
                       ),
                     ),
                   ),
@@ -193,7 +197,9 @@ class _NavBarItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final glass = context.glass;
-    final color = selected ? theme.colorScheme.primary : glass.textFaint;
+    final color = selected
+        ? (glass.isWinter ? WinterPalette.gold : theme.colorScheme.primary)
+        : glass.textFaint;
 
     return GestureDetector(
       onTap: onTap,

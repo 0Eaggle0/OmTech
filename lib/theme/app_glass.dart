@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'winter_palette.dart';
 
 /// Смысловой статус элемента. Определяет цвет пилюли, акцентной полосы
 /// и подсветки — вместо хексов, разбросанных по экранам.
@@ -48,6 +49,7 @@ class AppGlass extends ThemeExtension<AppGlass> {
   final Color ambientBottom;
 
   final bool isDark;
+  final bool isWinter;
 
   const AppGlass({
     required this.cardFill,
@@ -63,57 +65,75 @@ class AppGlass extends ThemeExtension<AppGlass> {
     required this.ambientTop,
     required this.ambientBottom,
     required this.isDark,
+    this.isWinter = false,
   });
 
+  factory AppGlass.winter() => const AppGlass(
+    cardFill: WinterPalette.card,
+    elevatedFill: WinterPalette.raised,
+    glassFill: Color(0xDA161E2E),
+    hairline: WinterPalette.line,
+    textMuted: WinterPalette.muted,
+    textFaint: Color(0xFF96A6C1),
+    navFill: Color(0xF2121826),
+    navIndicator: Color(0x33F5C451),
+    accent: WinterPalette.primary,
+    accentGradient: WinterPalette.hero,
+    ambientTop: Color(0x247EC8E3),
+    ambientBottom: Color(0x202E9E6B),
+    isDark: true,
+    isWinter: true,
+  );
+
   factory AppGlass.dark(Color accent) => AppGlass(
-        cardFill: AppColors.darkCard,
-        elevatedFill: AppColors.darkElevated,
-        glassFill: Colors.white.withValues(alpha: 0.08),
-        hairline: Colors.white.withValues(alpha: 0.07),
-        textMuted: AppColors.darkMuted,
-        textFaint: AppColors.darkFaint,
-        navFill: const Color(0xFF1A1824).withValues(alpha: 0.92),
-        navIndicator: accent.withValues(alpha: 0.18),
-        accent: accent,
-        accentGradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.indigo, AppColors.violet],
-        ),
-        ambientTop: AppColors.violet.withValues(alpha: 0.10),
-        ambientBottom: AppColors.indigo.withValues(alpha: 0.07),
-        isDark: true,
-      );
+    cardFill: AppColors.darkCard,
+    elevatedFill: AppColors.darkElevated,
+    glassFill: Colors.white.withValues(alpha: 0.08),
+    hairline: Colors.white.withValues(alpha: 0.07),
+    textMuted: AppColors.darkMuted,
+    textFaint: AppColors.darkFaint,
+    navFill: const Color(0xFF1A1824).withValues(alpha: 0.92),
+    navIndicator: accent.withValues(alpha: 0.18),
+    accent: accent,
+    accentGradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [AppColors.indigo, AppColors.violet],
+    ),
+    ambientTop: AppColors.violet.withValues(alpha: 0.10),
+    ambientBottom: AppColors.indigo.withValues(alpha: 0.07),
+    isDark: true,
+  );
 
   factory AppGlass.light(Color accent) => AppGlass(
-        cardFill: AppColors.lightCard,
-        elevatedFill: AppColors.lightElevated,
-        glassFill: Colors.white.withValues(alpha: 0.80),
-        hairline: Colors.black.withValues(alpha: 0.06),
-        textMuted: AppColors.lightMuted,
-        textFaint: AppColors.lightFaint,
-        navFill: Colors.white.withValues(alpha: 0.95),
-        navIndicator: accent.withValues(alpha: 0.14),
-        accent: accent,
-        accentGradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.indigo, AppColors.violet],
-        ),
-        ambientTop: AppColors.violet.withValues(alpha: 0.07),
-        ambientBottom: AppColors.indigo.withValues(alpha: 0.05),
-        isDark: false,
-      );
+    cardFill: AppColors.lightCard,
+    elevatedFill: AppColors.lightElevated,
+    glassFill: Colors.white.withValues(alpha: 0.80),
+    hairline: Colors.black.withValues(alpha: 0.06),
+    textMuted: AppColors.lightMuted,
+    textFaint: AppColors.lightFaint,
+    navFill: Colors.white.withValues(alpha: 0.95),
+    navIndicator: accent.withValues(alpha: 0.14),
+    accent: accent,
+    accentGradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [AppColors.indigo, AppColors.violet],
+    ),
+    ambientTop: AppColors.violet.withValues(alpha: 0.07),
+    ambientBottom: AppColors.indigo.withValues(alpha: 0.05),
+    isDark: false,
+  );
 
   /// Цвет статуса: текст пилюли, акцентная полоса, точка фильтра.
   Color statusColor(AppStatus status) => switch (status) {
-        AppStatus.neutral => textMuted,
-        AppStatus.info => AppColors.statusInfo,
-        AppStatus.success => AppColors.statusSuccess,
-        AppStatus.warning => AppColors.statusWarning,
-        AppStatus.danger => AppColors.statusDanger,
-        AppStatus.accent => accent,
-      };
+    AppStatus.neutral => textMuted,
+    AppStatus.info => AppColors.statusInfo,
+    AppStatus.success => AppColors.statusSuccess,
+    AppStatus.warning => AppColors.statusWarning,
+    AppStatus.danger => AppColors.statusDanger,
+    AppStatus.accent => accent,
+  };
 
   /// Заливка под цвет статуса — фон пилюли, тонированного блока.
   Color statusFill(AppStatus status) => tint(statusColor(status));
@@ -123,21 +143,21 @@ class AppGlass extends ThemeExtension<AppGlass> {
 
   /// Цветная подсветка под акцентной плиткой.
   List<BoxShadow> glow(Color color) => [
-        BoxShadow(
-          color: color.withValues(alpha: isDark ? 0.38 : 0.22),
-          blurRadius: 22,
-          offset: const Offset(0, 8),
-        ),
-      ];
+    BoxShadow(
+      color: color.withValues(alpha: isDark ? 0.38 : 0.22),
+      blurRadius: 22,
+      offset: const Offset(0, 8),
+    ),
+  ];
 
   /// Тень плавающей панели: отделяет её от контента, который под ней скроллится.
   List<BoxShadow> get floatShadow => [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: isDark ? 0.38 : 0.12),
-          blurRadius: 24,
-          offset: const Offset(0, 8),
-        ),
-      ];
+    BoxShadow(
+      color: Colors.black.withValues(alpha: isDark ? 0.38 : 0.12),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ];
 
   @override
   AppGlass copyWith({
@@ -169,6 +189,7 @@ class AppGlass extends ThemeExtension<AppGlass> {
       ambientTop: ambientTop ?? this.ambientTop,
       ambientBottom: ambientBottom ?? this.ambientBottom,
       isDark: isDark ?? this.isDark,
+      isWinter: isWinter,
     );
   }
 
@@ -185,11 +206,15 @@ class AppGlass extends ThemeExtension<AppGlass> {
       navFill: Color.lerp(navFill, other.navFill, t)!,
       navIndicator: Color.lerp(navIndicator, other.navIndicator, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
-      accentGradient:
-          LinearGradient.lerp(accentGradient, other.accentGradient, t)!,
+      accentGradient: LinearGradient.lerp(
+        accentGradient,
+        other.accentGradient,
+        t,
+      )!,
       ambientTop: Color.lerp(ambientTop, other.ambientTop, t)!,
       ambientBottom: Color.lerp(ambientBottom, other.ambientBottom, t)!,
       isDark: t < 0.5 ? isDark : other.isDark,
+      isWinter: t < 0.5 ? isWinter : other.isWinter,
     );
   }
 }

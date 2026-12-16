@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_glass.dart';
+
 class AnimatedMeshBackground extends StatefulWidget {
   final Widget child;
 
@@ -21,7 +23,18 @@ class _AnimatedMeshBackgroundState extends State<AnimatedMeshBackground>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 10),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final classic = !context.glass.isWinter;
+    if (classic && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!classic && _controller.isAnimating) {
+      _controller.stop();
+    }
   }
 
   @override
@@ -34,13 +47,14 @@ class _AnimatedMeshBackgroundState extends State<AnimatedMeshBackground>
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        AnimatedBuilder(
-          animation: _controller,
-          builder: (_, _) => CustomPaint(
-            painter: _MeshPainter(_controller.value),
-            child: const SizedBox.expand(),
+        if (!context.glass.isWinter)
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (_, _) => CustomPaint(
+              painter: _MeshPainter(_controller.value),
+              child: const SizedBox.expand(),
+            ),
           ),
-        ),
         widget.child,
       ],
     );
@@ -83,14 +97,15 @@ class _MeshPainter extends CustomPainter {
 
     for (final blob in blobs) {
       final paint = Paint()
-        ..shader = RadialGradient(
-          colors: [blob.color, blob.color.withValues(alpha: 0)],
-        ).createShader(
-          Rect.fromCircle(
-            center: Offset(blob.cx * size.width, blob.cy * size.height),
-            radius: blob.r * size.width,
-          ),
-        );
+        ..shader =
+            RadialGradient(
+              colors: [blob.color, blob.color.withValues(alpha: 0)],
+            ).createShader(
+              Rect.fromCircle(
+                center: Offset(blob.cx * size.width, blob.cy * size.height),
+                radius: blob.r * size.width,
+              ),
+            );
       canvas.drawCircle(
         Offset(blob.cx * size.width, blob.cy * size.height),
         blob.r * size.width,

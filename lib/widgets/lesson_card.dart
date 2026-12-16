@@ -6,6 +6,8 @@ import '../services/campus_map.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_glass.dart';
 import '../theme/app_metrics.dart';
+import '../theme/winter_palette.dart';
+import 'winter_decorations.dart';
 import 'accent_bar.dart';
 import 'status_pill.dart';
 
@@ -23,7 +25,15 @@ class LessonCard extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final glass = context.glass;
-    final accent = AppColors.forKindOfWork(event.kindOfWork);
+    final kindColor = AppColors.forKindOfWork(event.kindOfWork);
+    final accent = !glass.isWinter
+        ? kindColor
+        : switch (kindColor) {
+            AppColors.statusSuccess => WinterPalette.pine,
+            AppColors.statusWarning => WinterPalette.gold,
+            AppColors.statusDanger => WinterPalette.cranberry,
+            _ => WinterPalette.frost,
+          };
     final shape = BorderRadius.circular(AppRadius.card);
     final showRoute = hasCampusAddress(event.building);
     final groups = event.groupsLabel(ownGroup: ownGroup);
@@ -39,6 +49,7 @@ class LessonCard extends StatelessWidget {
         // у содержимого нормально ограниченная ширина и Expanded работает.
         child: Stack(
           children: [
+            if (glass.isWinter) const Positioned.fill(child: WinterCardSnow()),
             Positioned(left: 0, top: 0, bottom: 0, child: AccentBar(accent)),
             Padding(
               padding: EdgeInsets.fromLTRB(19, 12, onTap != null ? 38 : 14, 14),
@@ -95,7 +106,8 @@ class LessonCard extends StatelessWidget {
                         if (event.subgroupNumber.isNotEmpty)
                           StatusPill(
                             l.scheduleSubgroupN(
-                                int.parse(event.subgroupNumber)),
+                              int.parse(event.subgroupNumber),
+                            ),
                             color: accent,
                             icon: Icons.people,
                             dense: true,
@@ -103,13 +115,17 @@ class LessonCard extends StatelessWidget {
                         const Spacer(),
                         if (showRoute)
                           GestureDetector(
-                            onTap: () => openCampusRoute(context, event.building),
+                            onTap: () =>
+                                openCampusRoute(context, event.building),
                             behavior: HitTestBehavior.opaque,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.map_outlined,
-                                    size: 14, color: theme.colorScheme.primary),
+                                Icon(
+                                  Icons.map_outlined,
+                                  size: 14,
+                                  color: theme.colorScheme.primary,
+                                ),
                                 const SizedBox(width: 4),
                                 Text(
                                   l.scheduleRoute,
@@ -133,8 +149,11 @@ class LessonCard extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 child: Center(
-                  child: Icon(Icons.chevron_right,
-                      size: 18, color: glass.textFaint),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 18,
+                    color: glass.textFaint,
+                  ),
                 ),
               ),
           ],

@@ -16,6 +16,7 @@ import '../../models/student_record.dart';
 import '../../services/avatar_store.dart';
 import '../../services/link_launcher.dart';
 import '../../theme/app_glass.dart';
+import '../../widgets/winter_decorations.dart';
 import '../../theme/app_metrics.dart';
 import '../../widgets/accent_bar.dart';
 import '../../widgets/lk_login_sheet.dart';
@@ -46,9 +47,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   LkStatus? _lastLkStatus;
 
   String get _displayName {
-    final parts = [_lastName, _firstName, _patronymic]
-        .where((s) => s.isNotEmpty)
-        .toList();
+    final parts = [
+      _lastName,
+      _firstName,
+      _patronymic,
+    ].where((s) => s.isNotEmpty).toList();
     return parts.isNotEmpty ? parts.join(' ') : '';
   }
 
@@ -127,19 +130,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } else if (!mounted) {
       return;
     } else {
-      setState(() { _avatarPath = avatarPath; });
+      setState(() {
+        _avatarPath = avatarPath;
+      });
     }
   }
 
-  Future<void> _saveName(String lastName, String firstName, String patronymic) async {
+  Future<void> _saveName(
+    String lastName,
+    String firstName,
+    String patronymic,
+  ) async {
     final prefs = appPrefs;
     await prefs.setString(_lastNameKey, lastName);
     await prefs.setString(_firstNameKey, firstName);
     await prefs.setString(_patronymicKey, patronymic);
     // Обновляем legacy-ключ для совместимости с дашбордом.
-    final full = [lastName, firstName, patronymic]
-        .where((s) => s.isNotEmpty)
-        .join(' ');
+    final full = [
+      lastName,
+      firstName,
+      patronymic,
+    ].where((s) => s.isNotEmpty).join(' ');
     await prefs.setString(_legacyNameKey, full);
     if (mounted) {
       setState(() {
@@ -157,8 +168,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final dir = await getApplicationDocumentsDirectory();
     // Новое имя на каждый выбор: по старому пути `FileImage` отдал бы
     // закэшированную картинку прежнего фото.
-    final dest = File(p.join(dir.path,
-        'avatar_${DateTime.now().millisecondsSinceEpoch}${p.extension(picked.path)}'));
+    final dest = File(
+      p.join(
+        dir.path,
+        'avatar_${DateTime.now().millisecondsSinceEpoch}${p.extension(picked.path)}',
+      ),
+    );
     await File(picked.path).copy(dest.path);
     await _deleteAvatarFile(_avatarPath);
     await AvatarStore.set(dest.path);
@@ -210,20 +225,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: Text(l.profilePhotoGallery),
-              onTap: () { Navigator.pop(ctx); onPick(ImageSource.gallery); },
+              onTap: () {
+                Navigator.pop(ctx);
+                onPick(ImageSource.gallery);
+              },
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined),
               title: Text(l.profilePhotoCamera),
-              onTap: () { Navigator.pop(ctx); onPick(ImageSource.camera); },
+              onTap: () {
+                Navigator.pop(ctx);
+                onPick(ImageSource.camera);
+              },
             ),
             if (_avatarPath != null)
               ListTile(
-                leading: Icon(Icons.delete_outline,
-                    color: Theme.of(ctx).colorScheme.error),
-                title: Text(l.profilePhotoRemove,
-                    style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
-                onTap: () { Navigator.pop(ctx); onRemove(); },
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(ctx).colorScheme.error,
+                ),
+                title: Text(
+                  l.profilePhotoRemove,
+                  style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  onRemove();
+                },
               ),
             const SizedBox(height: 8),
           ],
@@ -244,8 +272,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _firstName.isNotEmpty
                   ? _firstName[0].toUpperCase()
                   : _lastName.isNotEmpty
-                      ? _lastName[0].toUpperCase()
-                      : '?',
+                  ? _lastName[0].toUpperCase()
+                  : '?',
               style: TextStyle(
                 fontSize: radius * 0.75,
                 fontWeight: FontWeight.w700,
@@ -257,7 +285,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.55)),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.55),
+        ),
       ),
       child: inner,
     );
@@ -266,11 +296,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _changeGroup() async {
     final entity = await SearchScreen.pick(context, EntityType.group);
     if (entity != null && mounted) {
-      await context.read<GroupController>().select(Group(
-            id: entity.id,
-            label: entity.label,
-            description: entity.description,
-          ));
+      await context.read<GroupController>().select(
+        Group(
+          id: entity.id,
+          label: entity.label,
+          description: entity.description,
+        ),
+      );
     }
   }
 
@@ -280,8 +312,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final group = context.watch<GroupController>().group;
     final groupCtrl = context.watch<GroupController>();
 
+    final winter = context.glass.isWinter;
     return Scaffold(
+      backgroundColor: winter ? Colors.transparent : null,
       appBar: AppBar(
+        backgroundColor: winter ? Colors.transparent : null,
         title: Text(l.profileTitle),
         actions: [
           IconButton(
@@ -340,8 +375,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SlidingToggleItem(label: '1'),
                         const SlidingToggleItem(label: '2'),
                       ],
-                      selected: switch (groupCtrl.subgroup) { 1 => 1, 2 => 2, _ => 0 },
-                      onSelected: (i) => groupCtrl.setSubgroup(i == 0 ? null : i),
+                      selected: switch (groupCtrl.subgroup) {
+                        1 => 1,
+                        2 => 2,
+                        _ => 0,
+                      },
+                      onSelected: (i) =>
+                          groupCtrl.setSubgroup(i == 0 ? null : i),
                     ),
                   ],
                 ),
@@ -366,19 +406,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
     final glass = context.glass;
     final avatarFile = _avatarPath != null ? File(_avatarPath!) : null;
-    final displayName = _displayName.isNotEmpty ? _displayName : l.profileNameHint;
+    final displayName = _displayName.isNotEmpty
+        ? _displayName
+        : l.profileNameHint;
     final specialty = context.watch<LkController>().profile?.specialty ?? '';
 
+    final avatar = _buildAvatar(avatarFile, 36);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         GestureDetector(
-          onTap: () => _showAvatarPickerMenu(context, l,
-              onPick: (s) async { await _pickAvatar(s); },
-              onRemove: _removeAvatar),
+          onTap: () => _showAvatarPickerMenu(
+            context,
+            l,
+            onPick: (s) async {
+              await _pickAvatar(s);
+            },
+            onRemove: _removeAvatar,
+          ),
           child: Stack(
             children: [
-              _buildAvatar(avatarFile, 36),
+              if (glass.isWinter) WinterAvatarRing(child: avatar) else avatar,
               Positioned(
                 bottom: 0,
                 right: 0,
@@ -388,9 +436,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: theme.colorScheme.surface, width: 1.5),
+                    border: Border.all(
+                      color: theme.colorScheme.surface,
+                      width: 1.5,
+                    ),
                   ),
-                  child: const Icon(Icons.camera_alt, size: 11, color: Colors.white),
+                  child: Icon(
+                    Icons.camera_alt,
+                    size: 11,
+                    color: glass.isWinter
+                        ? theme.colorScheme.onPrimary
+                        : Colors.white,
+                  ),
                 ),
               ),
             ],
@@ -409,15 +466,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   runSpacing: 6,
                   children: [
                     if (groupLabel != null)
-                      StatusPill(groupLabel, status: AppStatus.accent, dense: true),
+                      StatusPill(
+                        groupLabel,
+                        status: AppStatus.accent,
+                        dense: true,
+                      ),
                     if (specialty.isNotEmpty)
-                      StatusPill(specialty, color: glass.textMuted, filled: false, dense: true),
+                      StatusPill(
+                        specialty,
+                        color: glass.textMuted,
+                        filled: false,
+                        dense: true,
+                      ),
                   ],
                 ),
               const SizedBox(height: 6),
               Text(
                 l.profileUniversity,
-                style: theme.textTheme.bodySmall?.copyWith(color: glass.textMuted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: glass.textMuted,
+                ),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -425,7 +493,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: const Icon(Icons.edit_outlined, size: 16),
                 label: Text(l.profileEditTitle),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   textStyle: theme.textTheme.labelMedium,
@@ -468,15 +539,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       child: Icon(Icons.verified_user_outlined, color: accent),
                     ),
-                    title: Text(profile?.fullName.isNotEmpty == true
-                        ? profile!.fullName
-                        : l.lkConnected),
-                    subtitle: profile == null ? null : Text(_lkSubtitle(l, profile)),
+                    title: Text(
+                      profile?.fullName.isNotEmpty == true
+                          ? profile!.fullName
+                          : l.lkConnected,
+                    ),
+                    subtitle: profile == null
+                        ? null
+                        : Text(_lkSubtitle(l, profile)),
                     isThreeLine: profile != null,
                   ),
                   const Divider(height: 1),
                   ListTile(
-                    leading: Icon(Icons.logout_outlined, color: theme.colorScheme.error),
+                    leading: Icon(
+                      Icons.logout_outlined,
+                      color: theme.colorScheme.error,
+                    ),
                     title: Text(
                       l.lkDisconnect,
                       style: TextStyle(color: theme.colorScheme.error),
@@ -495,8 +573,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Card(
       child: ListTile(
         leading: connecting
-            ? const SizedBox(width: 22, height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2))
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
             : const Icon(Icons.login_outlined),
         title: Text(l.lkNotConnected),
         subtitle: Text(lk.errorMessage ?? l.lkLoginHint),
@@ -506,15 +587,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : () async {
                   final ok = await LkLoginSheet.show(context);
                   if (ok == true && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(l.lkConnected)),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(l.lkConnected)));
                     unawaited(_loadProfile());
                     // Автозаполнение группы после логина.
                     if (context.mounted) {
-                      unawaited(context.read<LkController>().autoFillGroupIfNeeded(
-                        context.read<GroupController>(),
-                      ));
+                      unawaited(
+                        context.read<LkController>().autoFillGroupIfNeeded(
+                          context.read<GroupController>(),
+                        ),
+                      );
                     }
                   }
                 },
@@ -539,7 +622,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (ctx) => AlertDialog(
         content: Text(l.lkDisconnectConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(ctx).colorScheme.error,
@@ -561,9 +647,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-          color: context.glass.textMuted,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(color: context.glass.textMuted),
       ),
     );
   }
@@ -572,12 +658,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final glass = context.glass;
     final items = [
       (Icons.public, l.profileSiteOmgtu, 'https://www.omgtu.ru/', glass.accent),
-      (Icons.calendar_month_outlined, l.profileSiteSchedule,
-          'https://rasp.omgtu.ru/ruz/main', glass.statusColor(AppStatus.info)),
-      (Icons.newspaper_outlined, l.profileSiteNews, 'https://www.omgtu.ru/news/',
-          glass.statusColor(AppStatus.warning)),
-      (Icons.dashboard_outlined, l.profileSitePortal, 'https://up.omgtu.ru/',
-          glass.statusColor(AppStatus.success)),
+      (
+        Icons.calendar_month_outlined,
+        l.profileSiteSchedule,
+        'https://rasp.omgtu.ru/ruz/main',
+        glass.statusColor(AppStatus.info),
+      ),
+      (
+        Icons.newspaper_outlined,
+        l.profileSiteNews,
+        'https://www.omgtu.ru/news/',
+        glass.statusColor(AppStatus.warning),
+      ),
+      (
+        Icons.dashboard_outlined,
+        l.profileSitePortal,
+        'https://up.omgtu.ru/',
+        glass.statusColor(AppStatus.success),
+      ),
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -594,12 +692,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _serviceTile(
-      BuildContext context, IconData icon, String label, String url, Color color) {
+    BuildContext context,
+    IconData icon,
+    String label,
+    String url,
+    Color color,
+  ) {
     final theme = Theme.of(context);
     final glass = context.glass;
     final shape = BorderRadius.circular(AppRadius.card);
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: shape, boxShadow: glass.glow(color)),
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        boxShadow: glass.glow(color),
+      ),
       child: Material(
         color: glass.cardFill,
         borderRadius: shape,
@@ -625,7 +731,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
@@ -641,7 +749,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Center(
       child: Text(
         '${l.appTitle} · ${l.profileBuildBy}',
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: glass.textFaint),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: glass.textFaint),
       ),
     );
   }
@@ -655,7 +765,8 @@ class _EditProfileSheet extends StatefulWidget {
   final String firstName;
   final String patronymic;
   final String? avatarPath;
-  final void Function(String lastName, String firstName, String patronymic) onSave;
+  final void Function(String lastName, String firstName, String patronymic)
+  onSave;
   final Future<String?> Function(ImageSource) onPickAvatar;
   final Future<void> Function() onRemoveAvatar;
 
@@ -713,20 +824,33 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: Text(l.profilePhotoGallery),
-              onTap: () { Navigator.pop(context); _pick(ImageSource.gallery); },
+              onTap: () {
+                Navigator.pop(context);
+                _pick(ImageSource.gallery);
+              },
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined),
               title: Text(l.profilePhotoCamera),
-              onTap: () { Navigator.pop(context); _pick(ImageSource.camera); },
+              onTap: () {
+                Navigator.pop(context);
+                _pick(ImageSource.camera);
+              },
             ),
             if (_avatarPath != null)
               ListTile(
-                leading: Icon(Icons.delete_outline,
-                    color: Theme.of(context).colorScheme.error),
-                title: Text(l.profilePhotoRemove,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                onTap: () { Navigator.pop(context); _remove(); },
+                leading: Icon(
+                  Icons.delete_outline,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(
+                  l.profilePhotoRemove,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _remove();
+                },
               ),
             const SizedBox(height: 8),
           ],
@@ -748,17 +872,22 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               _firstCtrl.text.isNotEmpty
                   ? _firstCtrl.text[0].toUpperCase()
                   : _lastCtrl.text.isNotEmpty
-                      ? _lastCtrl.text[0].toUpperCase()
-                      : '?',
+                  ? _lastCtrl.text[0].toUpperCase()
+                  : '?',
               style: TextStyle(
-                  fontSize: 39, fontWeight: FontWeight.w700, color: theme.colorScheme.primary),
+                fontSize: 39,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.primary,
+              ),
             ),
           );
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.55)),
+        border: Border.all(
+          color: theme.colorScheme.primary.withValues(alpha: 0.55),
+        ),
       ),
       child: inner,
     );
@@ -779,7 +908,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.profileEditTitle, style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              l.profileEditTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 24),
             Center(
               child: GestureDetector(
@@ -801,7 +933,11 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                             width: 2,
                           ),
                         ),
-                        child: const Icon(Icons.camera_alt, size: 14, color: Colors.white),
+                        child: const Icon(
+                          Icons.camera_alt,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],

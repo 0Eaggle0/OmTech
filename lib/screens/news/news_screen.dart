@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_glass.dart';
 import '../../models/news_item.dart';
 import '../../services/app_routes.dart';
 import '../../services/link_launcher.dart';
@@ -41,8 +42,11 @@ class _NewsScreenState extends State<NewsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final winter = context.glass.isWinter;
     return Scaffold(
+      backgroundColor: winter ? Colors.transparent : null,
       appBar: AppBar(
+        backgroundColor: winter ? Colors.transparent : null,
         title: Text(l.newsTitle),
         actions: [
           IconButton(
@@ -72,7 +76,9 @@ class _NewsScreenState extends State<NewsScreen> {
           final items = snapshot.data ?? [];
           if (items.isEmpty) {
             return EmptyState(
-                icon: Icons.newspaper_outlined, title: l.newsEmpty);
+              icon: Icons.newspaper_outlined,
+              title: l.newsEmpty,
+            );
           }
 
           return RefreshIndicator(
@@ -94,38 +100,43 @@ class _NewsScreenState extends State<NewsScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                    child: NewsCard(
-                      item: items.first,
-                      hero: true,
-                      onTap: () => Navigator.push(
-                        context,
-                        AppRoutes.fadeScale(
-                            NewsDetailScreen(item: items.first)),
-                      ),
-                    ).animate().fadeIn(duration: 320.ms).slideY(
-                          begin: 0.04,
-                          curve: Curves.easeOut,
-                        ),
+                    child:
+                        NewsCard(
+                              item: items.first,
+                              hero: true,
+                              onTap: () => Navigator.push(
+                                context,
+                                AppRoutes.fadeScale(
+                                  NewsDetailScreen(item: items.first),
+                                ),
+                              ),
+                            )
+                            .animate()
+                            .fadeIn(duration: 320.ms)
+                            .slideY(begin: 0.04, curve: Curves.easeOut),
                   ),
                 ),
 
                 // Остальные новости
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
-                      16, 0, 16, navBottomPadding(context)),
+                    16,
+                    0,
+                    16,
+                    navBottomPadding(context),
+                  ),
                   sliver: SliverList.separated(
                     itemCount: items.length - 1,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: 14),
+                    separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (_, i) {
                       final item = items[i + 1];
                       return NewsCard(
-                        item: item,
-                        onTap: () => Navigator.push(
-                          context,
-                          AppRoutes.fadeScale(NewsDetailScreen(item: item)),
-                        ),
-                      )
+                            item: item,
+                            onTap: () => Navigator.push(
+                              context,
+                              AppRoutes.fadeScale(NewsDetailScreen(item: item)),
+                            ),
+                          )
                           .animate(key: ValueKey(item.url))
                           .fadeIn(duration: 180.ms)
                           .slideY(begin: 0.04, curve: Curves.easeOut);
