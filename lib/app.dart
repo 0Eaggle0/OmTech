@@ -46,7 +46,9 @@ class _CampusAppState extends State<CampusApp> {
     _heartbeat?.cancel();
     unawaited(markUiActive());
     _heartbeat = Timer.periodic(
-        const Duration(minutes: 1), (_) => unawaited(markUiActive()));
+      const Duration(minutes: 1),
+      (_) => unawaited(markUiActive()),
+    );
   }
 
   @override
@@ -58,14 +60,17 @@ class _CampusAppState extends State<CampusApp> {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = context.watch<ThemeController>().mode;
+    final appearance = context.watch<ThemeController>();
     final locale = context.watch<LocaleController>().locale;
     return MaterialApp(
       title: 'OmTech',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: themeMode,
+      darkTheme: appearance.winterEnabled ? AppTheme.winter : AppTheme.dark,
+      themeMode: appearance.effectiveMode,
+      themeAnimationDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,

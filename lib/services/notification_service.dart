@@ -29,6 +29,8 @@ class NotificationService {
   /// переиспользуют тот же Future.
   Future<void>? _initFuture;
 
+  static const _androidSmallIcon = 'ic_stat_omtech';
+
   static const _chTasks = 'ch_tasks';
   static const _chReports = 'ch_reports';
   static const _chGrades = 'ch_grades';
@@ -63,7 +65,7 @@ class NotificationService {
   Future<void> init() => _initFuture ??= _doInit();
 
   Future<void> _doInit() async {
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings(_androidSmallIcon);
     const iosInit = DarwinInitializationSettings();
     await _plugin.initialize(
       settings: const InitializationSettings(android: androidInit, iOS: iosInit),
@@ -120,7 +122,7 @@ class NotificationService {
             ? Importance.defaultImportance
             : Importance.high,
         priority: Priority.high,
-        icon: '@mipmap/ic_launcher',
+        icon: _androidSmallIcon,
       ),
       iOS: const DarwinNotificationDetails(),
     );

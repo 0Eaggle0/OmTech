@@ -560,6 +560,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeSystem => 'System';
 
   @override
+  String get settingsWinterTheme => 'New Year theme';
+
+  @override
+  String get settingsWinterThemeHint =>
+      'Snow, festive lights and a winter palette';
+
+  @override
+  String get settingsClassicThemeHint => 'Classic appearance';
+
+  @override
   String get settingsAbout => 'About';
 
   @override

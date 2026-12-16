@@ -12,6 +12,7 @@ import '../../services/contact_work_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_glass.dart';
 import '../../theme/app_metrics.dart';
+import '../../theme/winter_palette.dart';
 import '../../widgets/accent_bar.dart';
 import '../../widgets/demo_banner.dart';
 import '../../widgets/status_banners.dart';
@@ -72,8 +73,9 @@ class _ContactWorkListViewState extends State<ContactWorkListView> {
       _error = null;
     });
     try {
-      await for (final r
-          in service.watchDisciplines(forceRefresh: forceRefresh)) {
+      await for (final r in service.watchDisciplines(
+        forceRefresh: forceRefresh,
+      )) {
         if (!mounted) return;
         final counts = await _calcNewCounts(lk, r);
         if (!mounted) return;
@@ -94,7 +96,9 @@ class _ContactWorkListViewState extends State<ContactWorkListView> {
   }
 
   Future<Map<String, int>> _calcNewCounts(
-      LkController lk, ContactWorkResult r) async {
+    LkController lk,
+    ContactWorkResult r,
+  ) async {
     if (r.isDemo || !lk.isConnected) return const {};
     final api = lk.contactWorkApi;
     final out = <String, int>{};
@@ -144,9 +148,11 @@ class _ContactWorkListViewState extends State<ContactWorkListView> {
     final filtered = _query.isEmpty
         ? all
         : all
-            .where((d) =>
-                d.discipline.toLowerCase().contains(_query.toLowerCase()))
-            .toList();
+              .where(
+                (d) =>
+                    d.discipline.toLowerCase().contains(_query.toLowerCase()),
+              )
+              .toList();
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -178,7 +184,10 @@ class _ContactWorkListViewState extends State<ContactWorkListView> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: ErrorBanner(_error!, onRetry: () => _load(forceRefresh: true)),
+            child: ErrorBanner(
+              _error!,
+              onRetry: () => _load(forceRefresh: true),
+            ),
           ),
         if (filtered.isEmpty)
           Padding(
@@ -205,10 +214,9 @@ class _ContactWorkListViewState extends State<ContactWorkListView> {
         Expanded(
           child: Text(
             l.workSyncedAt(DateFormat('HH:mm').format(at)),
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: glass.textMuted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: glass.textMuted),
           ),
         ),
       ],
@@ -230,95 +238,117 @@ class _ContactWorkListViewState extends State<ContactWorkListView> {
   }
 
   Widget _disciplineCard(
-      BuildContext context, AppLocalizations l, WorkDiscipline d) {
+    BuildContext context,
+    AppLocalizations l,
+    WorkDiscipline d,
+  ) {
     final theme = Theme.of(context);
     final glass = context.glass;
-    final accent = _accentFor(d.discipline);
+    final accents = WinterPalette.workAccents;
+    final accent = glass.isWinter
+        ? accents[d.discipline.hashCode % accents.length]
+        : _accentFor(d.discipline);
     final newCount = d.id == null ? 0 : (_newCounts[d.id] ?? 0);
     final shape = BorderRadius.circular(AppRadius.card);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: glass.cardFill,
-        borderRadius: shape,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: shape,
-          onTap: () async {
-            await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => WorkDetailScreen(discipline: d)),
-            );
-            if (mounted) unawaited(_recalcBadges());
-          },
-          child: Stack(
-            children: [
-              Positioned(left: 0, top: 0, bottom: 0, child: AccentBar(accent)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(19, 14, 12, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              StatusPill(
-                                l.workMaterialsCount(d.taskCount),
-                                color: accent,
-                                icon: Icons.folder_outlined,
-                                dense: true,
-                              ),
-                              if (newCount > 0) ...[
-                                const SizedBox(width: 6),
-                                StatusPill(
-                                  l.workNewCount(newCount),
-                                  status: AppStatus.danger,
-                                  dense: true,
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(d.discipline, style: theme.textTheme.titleMedium),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(Icons.person_outline,
-                                  size: 13, color: glass.textMuted),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(
-                                  d.teachers.isEmpty
-                                      ? '—'
-                                      : d.teachers.join(', '),
-                                  style: theme.textTheme.bodySmall
-                                      ?.copyWith(color: glass.textMuted),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+      child:
+          Material(
+                color: glass.cardFill,
+                borderRadius: shape,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  borderRadius: shape,
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => WorkDetailScreen(discipline: d),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    // Одна и та же стрелка у всех строк: раньше здесь были
-                    // разные иконки, и это читалось как разное поведение.
-                    Icon(Icons.chevron_right, color: glass.textFaint),
-                  ],
+                    );
+                    if (mounted) unawaited(_recalcBadges());
+                  },
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        child: AccentBar(accent),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(19, 14, 12, 14),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      StatusPill(
+                                        l.workMaterialsCount(d.taskCount),
+                                        color: accent,
+                                        icon: Icons.folder_outlined,
+                                        dense: true,
+                                      ),
+                                      if (newCount > 0) ...[
+                                        const SizedBox(width: 6),
+                                        StatusPill(
+                                          l.workNewCount(newCount),
+                                          status: AppStatus.danger,
+                                          dense: true,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    d.discipline,
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.person_outline,
+                                        size: 13,
+                                        color: glass.textMuted,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Expanded(
+                                        child: Text(
+                                          d.teachers.isEmpty
+                                              ? '—'
+                                              : d.teachers.join(', '),
+                                          style: theme.textTheme.bodySmall
+                                              ?.copyWith(
+                                                color: glass.textMuted,
+                                              ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Одна и та же стрелка у всех строк: раньше здесь были
+                            // разные иконки, и это читалось как разное поведение.
+                            Icon(Icons.chevron_right, color: glass.textFaint),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      )
-          .animate(key: ValueKey(d.discipline))
-          .fadeIn(duration: 180.ms)
-          .slideY(begin: 0.05, curve: Curves.easeOut),
+              )
+              .animate(key: ValueKey(d.discipline))
+              .fadeIn(duration: 180.ms)
+              .slideY(begin: 0.05, curve: Curves.easeOut),
     );
   }
 }

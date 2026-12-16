@@ -13,6 +13,7 @@ import '../../services/cache_manager.dart';
 import '../../services/news_service.dart';
 import '../../services/notification_service.dart';
 import '../../theme/app_glass.dart';
+import '../../theme/winter_palette.dart';
 import '../../widgets/background_work_tile.dart';
 import 'bug_report_sheet.dart';
 
@@ -55,9 +56,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 12),
             Text(
               l.settingsClearCacheKept,
-              style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                    color: ctx.glass.textMuted,
-                  ),
+              style: Theme.of(
+                ctx,
+              ).textTheme.bodySmall?.copyWith(color: ctx.glass.textMuted),
             ),
           ],
         ),
@@ -136,41 +137,91 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             child: Column(
               children: [
-                _localeOption(context, localeController, const Locale('ru'), l.settingsLangRu, '🇷🇺'),
+                _localeOption(
+                  context,
+                  localeController,
+                  const Locale('ru'),
+                  l.settingsLangRu,
+                  '🇷🇺',
+                ),
                 const Divider(height: 1),
-                _localeOption(context, localeController, const Locale('en'), l.settingsLangEn, '🇬🇧'),
+                _localeOption(
+                  context,
+                  localeController,
+                  const Locale('en'),
+                  l.settingsLangEn,
+                  '🇬🇧',
+                ),
               ],
             ),
           ),
           const SizedBox(height: 16),
           _sectionTitle(context, l.settingsTheme),
-          Card(
-            child: Column(
-              children: [
-                _themeOption(context, themeController, ThemeMode.dark, l.settingsThemeDark, Icons.dark_mode_outlined),
-                const Divider(height: 1),
-                _themeOption(context, themeController, ThemeMode.light, l.settingsThemeLight, Icons.light_mode_outlined),
-                const Divider(height: 1),
-                _themeOption(context, themeController, ThemeMode.system, l.settingsThemeSystem, Icons.brightness_auto_outlined),
-              ],
+          _winterToggle(context, l, themeController),
+          if (!themeController.winterEnabled) ...[
+            const SizedBox(height: 8),
+            Card(
+              child: Column(
+                children: [
+                  _themeOption(
+                    context,
+                    themeController,
+                    ThemeMode.dark,
+                    l.settingsThemeDark,
+                    Icons.dark_mode_outlined,
+                  ),
+                  const Divider(height: 1),
+                  _themeOption(
+                    context,
+                    themeController,
+                    ThemeMode.light,
+                    l.settingsThemeLight,
+                    Icons.light_mode_outlined,
+                  ),
+                  const Divider(height: 1),
+                  _themeOption(
+                    context,
+                    themeController,
+                    ThemeMode.system,
+                    l.settingsThemeSystem,
+                    Icons.brightness_auto_outlined,
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
           const SizedBox(height: 16),
           _sectionTitle(context, l.settingsNotifications),
           Card(
             child: Column(
               children: [
-                _notifSwitch(settings, NotifCategory.tasks,
-                    l.settingsNotifTasks, l.settingsNotifTasksHint),
+                _notifSwitch(
+                  settings,
+                  NotifCategory.tasks,
+                  l.settingsNotifTasks,
+                  l.settingsNotifTasksHint,
+                ),
                 const Divider(height: 1),
-                _notifSwitch(settings, NotifCategory.reports,
-                    l.settingsNotifReports, l.settingsNotifReportsHint),
+                _notifSwitch(
+                  settings,
+                  NotifCategory.reports,
+                  l.settingsNotifReports,
+                  l.settingsNotifReportsHint,
+                ),
                 const Divider(height: 1),
-                _notifSwitch(settings, NotifCategory.grades,
-                    l.settingsNotifGrades, l.settingsNotifGradesHint),
+                _notifSwitch(
+                  settings,
+                  NotifCategory.grades,
+                  l.settingsNotifGrades,
+                  l.settingsNotifGradesHint,
+                ),
                 const Divider(height: 1),
-                _notifSwitch(settings, NotifCategory.schedule,
-                    l.settingsNotifSchedule, l.settingsNotifScheduleHint),
+                _notifSwitch(
+                  settings,
+                  NotifCategory.schedule,
+                  l.settingsNotifSchedule,
+                  l.settingsNotifScheduleHint,
+                ),
                 const Divider(height: 1),
                 const BackgroundWorkTile(),
                 const Divider(height: 1),
@@ -195,9 +246,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     )
                   : const Icon(Icons.cleaning_services_outlined),
               title: Text(l.settingsClearCache),
-              subtitle: Text(_cacheSize == null
-                  ? l.settingsCacheCounting
-                  : l.settingsCacheSize(CacheManager.formatBytes(_cacheSize!))),
+              subtitle: Text(
+                _cacheSize == null
+                    ? l.settingsCacheCounting
+                    : l.settingsCacheSize(
+                        CacheManager.formatBytes(_cacheSize!),
+                      ),
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: _clearing ? null : () => _confirmClearCache(l),
             ),
@@ -215,10 +270,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       gradient: context.glass.accentGradient,
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.school, color: Colors.white, size: 22),
+                    child: const Icon(
+                      Icons.school,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                   title: Text(l.settingsAboutApp),
-                  subtitle: Text('${l.settingsVersion} $kAppVersionLabel · ${l.profileBuildBy}'),
+                  subtitle: Text(
+                    '${l.settingsVersion} $kAppVersionLabel · ${l.profileBuildBy}',
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -227,7 +288,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: Text(l.bugReportSettingsHint),
                   trailing: const Icon(Icons.chevron_right),
                   // Снимок самих настроек разработчику ничего не скажет.
-                  onTap: () => BugReportSheet.show(context, captureScreen: false),
+                  onTap: () =>
+                      BugReportSheet.show(context, captureScreen: false),
                 ),
               ],
             ),
@@ -237,8 +299,78 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Widget _winterToggle(
+    BuildContext context,
+    AppLocalizations l,
+    ThemeController controller,
+  ) {
+    final enabled = controller.winterEnabled;
+    final glass = context.glass;
+    final shape = BorderRadius.circular(16);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: enabled ? null : glass.cardFill,
+        gradient: enabled ? WinterPalette.hero : null,
+        border: Border.all(
+          color: enabled
+              ? WinterPalette.gold.withValues(alpha: 0.40)
+              : glass.hairline,
+        ),
+        borderRadius: shape,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: shape,
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
+          value: enabled,
+          onChanged: (value) => unawaited(controller.setWinterEnabled(value)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 4,
+          ),
+          secondary: AnimatedContainer(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: glass.tint(enabled ? WinterPalette.gold : glass.accent),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              enabled ? Icons.ac_unit : Icons.palette_outlined,
+              color: enabled ? WinterPalette.gold : glass.accent,
+              size: 21,
+            ),
+          ),
+          title: Text(l.settingsWinterTheme),
+          subtitle: Text(
+            enabled ? l.settingsWinterThemeHint : l.settingsClassicThemeHint,
+          ),
+          activeTrackColor: WinterPalette.gold,
+          activeThumbColor: WinterPalette.onGold,
+          thumbIcon: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? const Icon(
+                    Icons.auto_awesome,
+                    color: WinterPalette.gold,
+                    size: 14,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _notifSwitch(
-      SettingsController settings, NotifCategory category, String label, String hint) {
+    SettingsController settings,
+    NotifCategory category,
+    String label,
+    String hint,
+  ) {
     return SwitchListTile(
       value: settings.isEnabled(category),
       onChanged: (v) => settings.setEnabled(category, v),
@@ -252,32 +384,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: context.glass.textMuted,
-            ),
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(color: context.glass.textMuted),
       ),
     );
   }
 
-  Widget _localeOption(BuildContext context, LocaleController controller, Locale locale, String label, String flag) {
+  Widget _localeOption(
+    BuildContext context,
+    LocaleController controller,
+    Locale locale,
+    String label,
+    String flag,
+  ) {
     final selected = controller.locale.languageCode == locale.languageCode;
     return ListTile(
       leading: Text(flag, style: const TextStyle(fontSize: 24)),
       title: Text(label),
       trailing: selected
-          ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
+          ? Icon(
+              Icons.check_circle,
+              color: Theme.of(context).colorScheme.primary,
+            )
           : const Icon(Icons.circle_outlined),
       onTap: () => controller.setLocale(locale),
     );
   }
 
-  Widget _themeOption(BuildContext context, ThemeController controller, ThemeMode mode, String label, IconData icon) {
+  Widget _themeOption(
+    BuildContext context,
+    ThemeController controller,
+    ThemeMode mode,
+    String label,
+    IconData icon,
+  ) {
     final selected = controller.mode == mode;
     return ListTile(
       leading: Icon(icon),
       title: Text(label),
       trailing: selected
-          ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
+          ? Icon(
+              Icons.check_circle,
+              color: Theme.of(context).colorScheme.primary,
+            )
           : const Icon(Icons.circle_outlined),
       onTap: () => controller.setMode(mode),
     );

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../models/news_item.dart';
 import '../services/app_routes.dart';
+import '../theme/app_glass.dart';
+import '../theme/winter_palette.dart';
 import '../screens/news/news_detail_screen.dart';
 
 class NewsStoriesRow extends StatelessWidget {
@@ -19,7 +21,7 @@ class NewsStoriesRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: items.length,
-        itemBuilder: (_, i) => _StoryItem(item: items[i]),
+        itemBuilder: (_, i) => _StoryItem(item: items[i], index: i),
       ),
     );
   }
@@ -28,7 +30,9 @@ class NewsStoriesRow extends StatelessWidget {
 class _StoryItem extends StatelessWidget {
   final NewsItem item;
 
-  const _StoryItem({required this.item});
+  final int index;
+
+  const _StoryItem({required this.item, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +40,10 @@ class _StoryItem extends StatelessWidget {
     final c1 = HSLColor.fromAHSL(1, hue, 0.65, 0.45).toColor();
     final c2 = HSLColor.fromAHSL(1, (hue + 50) % 360, 0.70, 0.55).toColor();
     final label = item.title.split(' ').take(2).join(' ');
+    final rings = WinterPalette.storyRings;
+    final colors = context.glass.isWinter
+        ? rings[index % rings.length]
+        : [c1, c2];
 
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -53,7 +61,7 @@ class _StoryItem extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [c1, c2],
+                  colors: colors,
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -72,10 +80,10 @@ class _StoryItem extends StatelessWidget {
                         ? CachedNetworkImage(
                             imageUrl: item.imageUrl,
                             fit: BoxFit.cover,
-                            placeholder: (_, _) => _gradientFill(c1, c2),
-                            errorWidget: (_, _, _) => _gradientFill(c1, c2),
+                            placeholder: (_, _) => _gradientFill(colors),
+                            errorWidget: (_, _, _) => _gradientFill(colors),
                           )
-                        : _gradientFill(c1, c2),
+                        : _gradientFill(colors),
                   ),
                 ),
               ),
@@ -86,7 +94,11 @@ class _StoryItem extends StatelessWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500, height: 1.2),
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+              ),
             ),
           ],
         ),
@@ -94,16 +106,16 @@ class _StoryItem extends StatelessWidget {
     );
   }
 
-  Widget _gradientFill(Color c1, Color c2) => Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [c1, c2],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: const Center(
-          child: Icon(Icons.article, color: Colors.white70, size: 22),
-        ),
-      );
+  Widget _gradientFill(List<Color> colors) => Container(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        colors: colors,
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+    ),
+    child: const Center(
+      child: Icon(Icons.article, color: Colors.white70, size: 22),
+    ),
+  );
 }

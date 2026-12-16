@@ -14,6 +14,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_glass.dart';
 import '../widgets/background_work_tile.dart';
 import '../widgets/floating_nav_bar.dart';
+import '../widgets/winter_decorations.dart';
 import '../widgets/lk_login_sheet.dart';
 import '../widgets/update_sheet.dart';
 import 'dashboard/dashboard_screen.dart';
@@ -30,8 +31,7 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell>
-    with TickerProviderStateMixin {
+class _HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   static const _tabTransition = Duration(milliseconds: 260);
   static const _staticOpacity = AlwaysStoppedAnimation(1.0);
   static const _staticOffset = AlwaysStoppedAnimation(Offset.zero);
@@ -49,8 +49,10 @@ class _HomeShellState extends State<HomeShell>
     duration: _tabTransition,
     value: 1,
   );
-  late final Animation<double> _fade =
-      CurvedAnimation(parent: _tabAnim, curve: Curves.easeOut);
+  late final Animation<double> _fade = CurvedAnimation(
+    parent: _tabAnim,
+    curve: Curves.easeOut,
+  );
   late final Animation<Offset> _slide = Tween<Offset>(
     begin: const Offset(0, 0.03),
     end: Offset.zero,
@@ -111,7 +113,8 @@ class _HomeShellState extends State<HomeShell>
   Future<void> _checkFirstLaunch() async {
     if (!mounted) return;
     final prefs = appPrefs;
-    final alreadyShown = await prefs.getBool('credential_prompt_shown') ?? false;
+    final alreadyShown =
+        await prefs.getBool('credential_prompt_shown') ?? false;
     if (alreadyShown) return;
 
     await prefs.setBool('credential_prompt_shown', true);
@@ -137,7 +140,11 @@ class _HomeShellState extends State<HomeShell>
     final l = AppLocalizations.of(context)!;
 
     final navItems = [
-      NavItemData(icon: Icons.home_outlined, activeIcon: Icons.home, label: l.navHome),
+      NavItemData(
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home,
+        label: l.navHome,
+      ),
       NavItemData(
         icon: Icons.calendar_month_outlined,
         activeIcon: Icons.calendar_month,
@@ -166,6 +173,11 @@ class _HomeShellState extends State<HomeShell>
       extendBody: true,
       body: Stack(
         children: [
+          Positioned.fill(
+            child: context.glass.isWinter
+                ? const WinterBackdrop()
+                : const SizedBox.shrink(),
+          ),
           Positioned.fill(
             child: Stack(
               fit: StackFit.expand,
@@ -288,7 +300,11 @@ class _LkConnectionBannerState extends State<_LkConnectionBanner> {
       alignment: Alignment.bottomCenter,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-            24, 0, 24, MediaQuery.paddingOf(context).bottom + 10),
+          24,
+          0,
+          24,
+          MediaQuery.paddingOf(context).bottom + 10,
+        ),
         child: AnimatedSlide(
           offset: hidden ? const Offset(0, 0.8) : Offset.zero,
           duration: const Duration(milliseconds: 380),
@@ -316,9 +332,9 @@ class _LkConnectionBannerState extends State<_LkConnectionBanner> {
       _BannerState.connecting => (theme.colorScheme.primary, l.lkConnecting),
       _BannerState.success => (AppColors.statusSuccess, l.lkConnected),
       _BannerState.error => (
-          theme.colorScheme.error,
-          _errorMessage ?? l.lkConnectError,
-        ),
+        theme.colorScheme.error,
+        _errorMessage ?? l.lkConnectError,
+      ),
       _BannerState.hidden => (theme.colorScheme.primary, ''),
     };
 
@@ -344,15 +360,28 @@ class _LkConnectionBannerState extends State<_LkConnectionBanner> {
                   duration: const Duration(milliseconds: 300),
                   transitionBuilder: (child, anim) => ScaleTransition(
                     scale: CurvedAnimation(
-                        parent: anim, curve: Curves.easeOutBack),
+                      parent: anim,
+                      curve: Curves.easeOutBack,
+                    ),
                     child: FadeTransition(opacity: anim, child: child),
                   ),
                   child: switch (_bannerState) {
-                    _BannerState.success => Icon(Icons.check_rounded,
-                        key: const ValueKey('ok'), size: 18, color: color),
-                    _BannerState.error => Icon(Icons.close_rounded,
-                        key: const ValueKey('err'), size: 18, color: color),
-                    _ => _LinkingDots(key: const ValueKey('link'), color: color),
+                    _BannerState.success => Icon(
+                      Icons.check_rounded,
+                      key: const ValueKey('ok'),
+                      size: 18,
+                      color: color,
+                    ),
+                    _BannerState.error => Icon(
+                      Icons.close_rounded,
+                      key: const ValueKey('err'),
+                      size: 18,
+                      color: color,
+                    ),
+                    _ => _LinkingDots(
+                      key: const ValueKey('link'),
+                      color: color,
+                    ),
                   },
                 ),
               ),
@@ -365,8 +394,9 @@ class _LkConnectionBannerState extends State<_LkConnectionBanner> {
                     key: ValueKey(text),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: theme.colorScheme.onSurface),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),
@@ -413,11 +443,11 @@ class _LinkingDotsState extends State<_LinkingDots>
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: _LinkingDotsPainter(
-          CurvedAnimation(parent: _c, curve: Curves.easeInOutCubic),
-          widget.color,
-        ),
-      );
+    painter: _LinkingDotsPainter(
+      CurvedAnimation(parent: _c, curve: Curves.easeInOutCubic),
+      widget.color,
+    ),
+  );
 }
 
 class _LinkingDotsPainter extends CustomPainter {
